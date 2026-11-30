@@ -1,3 +1,6 @@
+> [!NOTE]
+> This is a fork of [longbridge/gpui-kit](https://github.com/longbridge/gpui-kit) `v0.7.3`. The only change is updating `Cargo.toml` dependencies to point to [`NikaidouKori/gpui`](https://github.com/NikaidouKori/gpui).
+
 # GPUI Component
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)

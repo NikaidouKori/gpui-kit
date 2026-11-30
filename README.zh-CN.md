@@ -1,3 +1,6 @@
+> [!NOTE]
+> 本仓库是基于 [longbridge/gpui-kit](https://github.com/longbridge/gpui-kit) `v0.7.3` 的适配 fork，仅修改了 `Cargo.toml` 依赖以指向 [`NikaidouKori/gpui`](https://github.com/NikaidouKori/gpui)。
+
 # GPUI Component
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)

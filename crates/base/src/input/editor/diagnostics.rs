@@ -9,9 +9,13 @@ use sum_tree::{Bias, SeekTarget, SumTree};
 
 use crate::input::{Position, RopeExt as _};
 
+#[cfg(feature = "code-editor")]
 pub type DiagnosticRelatedInformation = lsp_types::DiagnosticRelatedInformation;
+#[cfg(feature = "code-editor")]
 pub(super) type CodeDescription = lsp_types::CodeDescription;
+#[cfg(feature = "code-editor")]
 pub type RelatedInformation = lsp_types::DiagnosticRelatedInformation;
+#[cfg(feature = "code-editor")]
 pub type DiagnosticTag = lsp_types::DiagnosticTag;
 
 #[derive(Debug, Eq, PartialEq, Clone, Default)]
@@ -28,6 +32,7 @@ pub struct Diagnostic {
     /// The diagnostic's code. Can be omitted.
     pub code: Option<SharedString>,
 
+    #[cfg(feature = "code-editor")]
     pub code_description: Option<CodeDescription>,
 
     /// A human-readable string describing the source of this
@@ -39,9 +44,11 @@ pub struct Diagnostic {
 
     /// An array of related diagnostic information, e.g. when symbol-names within
     /// a scope collide all definitions can be marked via this property.
+    #[cfg(feature = "code-editor")]
     pub related_information: Option<Vec<DiagnosticRelatedInformation>>,
 
     /// Additional metadata about the diagnostic.
+    #[cfg(feature = "code-editor")]
     pub tags: Option<Vec<DiagnosticTag>>,
 
     /// A data entry field that is preserved between a `textDocument/publishDiagnostics`
@@ -51,6 +58,7 @@ pub struct Diagnostic {
     pub data: Option<serde_json::Value>,
 }
 
+#[cfg(feature = "code-editor")]
 impl From<lsp_types::Diagnostic> for Diagnostic {
     fn from(value: lsp_types::Diagnostic) -> Self {
         Self {
@@ -82,6 +90,7 @@ pub enum DiagnosticSeverity {
     Info,
 }
 
+#[cfg(feature = "code-editor")]
 impl From<lsp_types::DiagnosticSeverity> for DiagnosticSeverity {
     fn from(value: lsp_types::DiagnosticSeverity) -> Self {
         match value {

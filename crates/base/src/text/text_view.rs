@@ -234,6 +234,7 @@ impl TextView {
     }
 
     /// Create a new html text view.
+    #[cfg(feature = "html")]
     pub fn html(id: impl Into<ElementId>, html: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
@@ -616,12 +617,10 @@ impl Element for TextView {
             let state = window.use_keyed_state(
                 SharedString::from(format!("{}/state", self.id)),
                 cx,
-                move |_, cx| {
-                    if default_format == TextViewFormat::Markdown {
-                        TextViewState::markdown(default_text.as_str(), cx)
-                    } else {
-                        TextViewState::html(default_text.as_str(), cx)
-                    }
+                move |_, cx| match default_format {
+                    TextViewFormat::Markdown => TextViewState::markdown(default_text.as_str(), cx),
+                    #[cfg(feature = "html")]
+                    TextViewFormat::Html => TextViewState::html(default_text.as_str(), cx),
                 },
             );
             self.state = Some(state.clone());

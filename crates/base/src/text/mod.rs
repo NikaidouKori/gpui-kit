@@ -39,6 +39,7 @@ pub fn markdown(source: impl Into<SharedString>) -> TextView {
 }
 
 /// Create a new html text view with code location as id.
+#[cfg(feature = "html")]
 #[track_caller]
 pub fn html(source: impl Into<SharedString>) -> TextView {
     let id: ElementId = ElementId::CodeLocation(*std::panic::Location::caller());

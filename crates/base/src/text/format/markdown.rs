@@ -220,11 +220,17 @@ fn inline_html_mark(name: &str, attrs: &str) -> Option<TextMark> {
         "u" => TextMark::default().underline(),
         "s" | "del" | "strike" => TextMark::default().strikethrough(),
         "mark" => {
+            #[cfg(feature = "html")]
             let color = super::html::mark_color_from_values(
                 inline_html_attr(attrs, "color"),
                 inline_html_attr(attrs, "style"),
             )
             .unwrap_or_else(super::html::default_mark_color);
+            #[cfg(not(feature = "html"))]
+            let color = {
+                let _ = attrs;
+                gpui::hsla(50. / 360., 0.98, 0.64, 0.4)
+            };
             TextMark::default().highlight(color)
         }
         _ => return None,
@@ -643,14 +649,62 @@ fn decoded_entity(source: &str) -> Option<(String, usize)> {
     } else if let Some(number) = name.strip_prefix('#') {
         char::from_u32(number.strip_suffix(';')?.parse().ok()?)?.to_string()
     } else {
-        let &(first, second) = html5ever::data::NAMED_ENTITIES.get(name)?;
-        let mut decoded = char::from_u32(first)?.to_string();
-        if second != 0 {
-            decoded.push(char::from_u32(second)?);
-        }
-        decoded
+        decode_named_entity(name)?
     };
     Some((decoded, semicolon + 1))
+}
+
+#[cfg(feature = "html")]
+fn decode_named_entity(name: &str) -> Option<String> {
+    let &(first, second) = html5ever::data::NAMED_ENTITIES.get(name)?;
+    let mut decoded = char::from_u32(first)?.to_string();
+    if second != 0 {
+        decoded.push(char::from_u32(second)?);
+    }
+    Some(decoded)
+}
+
+#[cfg(not(feature = "html"))]
+fn decode_named_entity(name: &str) -> Option<String> {
+    let s = match name {
+        "amp;" => "&",
+        "lt;" => "<",
+        "gt;" => ">",
+        "quot;" => "\"",
+        "apos;" => "'",
+        "nbsp;" => "\u{00A0}",
+        "ensp;" => "\u{2002}",
+        "emsp;" => "\u{2003}",
+        "thinsp;" => "\u{2009}",
+        "ndash;" => "\u{2013}",
+        "mdash;" => "\u{2014}",
+        "lsquo;" => "\u{2018}",
+        "rsquo;" => "\u{2019}",
+        "ldquo;" => "\u{201C}",
+        "rdquo;" => "\u{201D}",
+        "hellip;" => "\u{2026}",
+        "bull;" => "\u{2022}",
+        "middot;" => "\u{00B7}",
+        "copy;" => "\u{00A9}",
+        "reg;" => "\u{00AE}",
+        "trade;" => "\u{2122}",
+        "times;" => "\u{00D7}",
+        "divide;" => "\u{00F7}",
+        "plusmn;" => "\u{00B1}",
+        "laquo;" => "\u{00AB}",
+        "raquo;" => "\u{00BB}",
+        "larr;" => "\u{2190}",
+        "uarr;" => "\u{2191}",
+        "rarr;" => "\u{2192}",
+        "darr;" => "\u{2193}",
+        "harr;" => "\u{2194}",
+        "le;" => "\u{2264}",
+        "ge;" => "\u{2265}",
+        "ne;" => "\u{2260}",
+        "approx;" => "\u{2248}",
+        _ => return None,
+    };
+    Some(s.to_owned())
 }
 
 fn code_source_segments(
@@ -891,6 +945,7 @@ fn parse_paragraph(
                     .marks(vec![(0..text.len(), TextMark::default())]),
             );
         }
+        #[cfg(feature = "html")]
         Node::Html(val) => match super::html::parse(&val.value, cx) {
             Ok(el) => {
                 if let Some(inline_text) =
@@ -911,6 +966,18 @@ fn parse_paragraph(
                 text.push_str(&val.value);
             }
         },
+        #[cfg(not(feature = "html"))]
+        Node::Html(val) => {
+            let trimmed = val.value.trim();
+            if trimmed.eq_ignore_ascii_case("<br>")
+                || trimmed.eq_ignore_ascii_case("<br/>")
+                || trimmed.eq_ignore_ascii_case("<br />")
+            {
+                text.push('\n');
+            } else {
+                text.push_str(&val.value);
+            }
+        }
         Node::FootnoteReference(foot) => {
             let prefix = format!("[{}]", foot.identifier);
             paragraph.push(mapped_inline(source, prefix.clone(), node, cx).marks(vec![(
@@ -1060,6 +1127,7 @@ fn ast_to_node(source: &str, value: mdast::Node, cx: &mut NodeContext) -> BlockN
                 CodeBlock::new(val.value.into(), None, span).source_segments(segments),
             )
         }
+        #[cfg(feature = "html")]
         Node::Html(val) => match super::html::parse(&val.value, cx) {
             Ok(el) => BlockNode::Root {
                 children: Arc::unwrap_or_clone(el.blocks),
@@ -1073,6 +1141,8 @@ fn ast_to_node(source: &str, value: mdast::Node, cx: &mut NodeContext) -> BlockN
                 BlockNode::Paragraph(Paragraph::new(val.value))
             }
         },
+        #[cfg(not(feature = "html"))]
+        Node::Html(val) => BlockNode::Paragraph(Paragraph::new(val.value)),
         Node::MdxFlowExpression(val) => {
             let span = new_span(val.position, cx);
             let segments = code_source_segments(source, &val.value, span, cx.offset);

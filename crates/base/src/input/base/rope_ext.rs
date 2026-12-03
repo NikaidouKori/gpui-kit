@@ -27,7 +27,7 @@ pub struct InputEdit {
     pub new_end_position: Point,
 }
 
-use lsp_types::Position;
+use crate::input::Position;
 
 /// An iterator over the lines of a `Rope`.
 pub struct RopeLines<'a> {

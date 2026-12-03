@@ -1,11 +1,16 @@
+#[cfg(feature = "code-editor")]
 use crate::input::EditorMode;
 use std::{collections::BTreeMap, ops::Range};
 
-use gpui::{App, Context, HighlightStyle, Hsla, WeakEntity};
+#[cfg(feature = "code-editor")]
+use gpui::{App, Context, WeakEntity};
+use gpui::{HighlightStyle, Hsla};
 use ropey::Rope;
 use sum_tree::Bias;
 
-use super::{InputBaseState, RopeExt as _};
+#[cfg(feature = "code-editor")]
+use super::InputBaseState;
+use super::RopeExt as _;
 
 /// Geometric presentation for an editor range decoration.
 #[non_exhaustive]
@@ -88,12 +93,14 @@ struct DecorationCollectionId(usize);
 ///
 /// This is the GPUI Component counterpart of Monaco's
 /// [`IEditorDecorationsCollection`](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IEditorDecorationsCollection.html).
+#[cfg(feature = "code-editor")]
 #[derive(Clone, Debug)]
 pub struct TextDecorationCollection {
     state: WeakEntity<InputBaseState<EditorMode>>,
     id: DecorationCollectionId,
 }
 
+#[cfg(feature = "code-editor")]
 impl TextDecorationCollection {
     /// Replace all decorations in this collection.
     ///
@@ -154,12 +161,14 @@ impl TextDecorationCollection {
 /// Clones address the same collection. Dropping a handle does not clear it; use
 /// [`Self::clear`] to empty it or [`Self::dispose`] to release it permanently.
 /// Operations on a disposed collection or a dropped editor are harmless no-ops.
+#[cfg(feature = "code-editor")]
 #[derive(Clone, Debug)]
 pub struct RangeDecorationCollection {
     state: WeakEntity<InputBaseState<EditorMode>>,
     id: DecorationCollectionId,
 }
 
+#[cfg(feature = "code-editor")]
 impl RangeDecorationCollection {
     /// Replace only this owner's decorations, clipping ranges to UTF-8 boundaries.
     pub fn set(&self, decorations: Vec<RangeDecoration>, cx: &mut App) {
@@ -493,6 +502,7 @@ fn normalize<T: TrackedDecoration>(text: &Rope, decorations: Vec<T>) -> Vec<T> {
         .collect()
 }
 
+#[cfg(feature = "code-editor")]
 impl InputBaseState<EditorMode> {
     /// Create an independently owned collection of geometric range decorations.
     ///

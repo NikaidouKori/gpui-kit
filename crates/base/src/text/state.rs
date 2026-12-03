@@ -64,6 +64,7 @@ pub(super) enum TextViewFormat {
     /// Markdown view
     Markdown,
     /// HTML view
+    #[cfg(feature = "html")]
     Html,
 }
 
@@ -164,6 +165,7 @@ impl TextViewState {
     }
 
     /// Create a HTML TextViewState.
+    #[cfg(feature = "html")]
     pub fn html(text: &str, cx: &mut Context<Self>) -> Self {
         Self::new(TextViewFormat::Html, text, cx)
     }
@@ -427,6 +429,7 @@ impl TextViewState {
     fn effective_format(&self) -> SelectionFormat {
         match self.format {
             TextViewFormat::Markdown => self.selection_format,
+            #[cfg(feature = "html")]
             TextViewFormat::Html => SelectionFormat::Plain,
         }
     }
@@ -1319,6 +1322,7 @@ fn parse_content(
 
     let new_document = match format {
         TextViewFormat::Markdown => format::markdown::parse(&source, &mut node_cx),
+        #[cfg(feature = "html")]
         TextViewFormat::Html => format::html::parse(&source, &mut node_cx),
     }?;
 

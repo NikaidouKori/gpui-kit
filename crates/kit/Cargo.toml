@@ -19,10 +19,18 @@ workspace = true
 default = ["component", "assets"]
 # Select GPUI Fast across the core, platforms, and already-enabled layers.
 gpui-fast = ["dep:gpui-fast", "dep:gpui-fast-platform", "dep:gpui-fast-web", "gpui-base/gpui-fast", "gpui-component?/gpui-fast", "gpui-kit-assets?/gpui-fast"]
+# Fine-grained gpui-base capabilities when `component` is disabled.
+input = ["gpui-base/input"]
+code-editor = ["gpui-base/code-editor"]
+text = ["gpui-base/text"]
+html = ["gpui-base/html"]
+widgets = ["gpui-base/widgets"]
+# Icon enum and `icon_assets!` macro without `rust-embed` default catalog.
+icons = ["dep:gpui-kit-assets"]
 # The styled component library, `gpui_kit::component`. Initializes `gpui-base` too.
-component = ["dep:gpui-component"]
+component = ["dep:gpui-component", "gpui-base/default", "assets"]
 # The default icon set for `gpui-component`, `gpui_kit::assets`.
-assets = ["dep:gpui-kit-assets"]
+assets = ["icons", "gpui-kit-assets/embed"]
 # GPUI's test harness, native-platform rendering, and Kit UI test helpers.
 test-support = ["gpui/test-support", "gpui_platform/test-support", "gpui-base/test-support", "gpui-component?/test-support", "gpui-fast?/test-support", "gpui-fast-platform?/test-support"]
 # Frame-event instrumentation remains opt-in for performance builds.
@@ -74,9 +82,9 @@ tree-sitter-zig = ["component", "gpui-component/tree-sitter-zig"]
 gpui_macros.workspace = true
 gpui.workspace = true
 gpui-fast = { workspace = true, optional = true }
-gpui-base.workspace = true
+gpui-base = { path = "../base", version = "0.7.3", default-features = false }
 gpui-component = { workspace = true, optional = true }
-gpui-kit-assets = { workspace = true, optional = true }
+gpui-kit-assets = { path = "../assets", version = "0.7.3", optional = true, default-features = false }
 
 [target.'cfg(not(any(target_os = "ios", target_os = "android")))'.dependencies]
 gpui_platform.workspace = true

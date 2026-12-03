@@ -11182,6 +11182,7 @@ impl InputBaseState<crate::input::TextareaMode> {
 }
 
 /// Methods that only a source-code editor offers.
+#[cfg(feature = "code-editor")]
 impl InputBaseState<crate::input::EditorMode> {
     /// Create a source-code editor state.
     ///

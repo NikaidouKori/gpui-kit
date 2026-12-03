@@ -1,19 +1,28 @@
 use crate::input::InputState;
 use std::rc::Rc;
 
+#[cfg(feature = "widgets")]
 use gpui::Focusable;
+#[cfg(feature = "widgets")]
 use gpui::{
-    AnyElement, App, Entity, EventEmitter, InteractiveElement as _, IntoElement, KeyBinding,
-    ParentElement, RenderOnce, Role, StatefulInteractiveElement as _, StyleRefinement, Styled,
-    Window, actions, div, prelude::FluentBuilder as _,
+    AnyElement, InteractiveElement as _, IntoElement, KeyBinding, ParentElement, RenderOnce, Role,
+    StatefulInteractiveElement as _, StyleRefinement, Styled, actions, div,
+    prelude::FluentBuilder as _,
 };
+#[cfg(feature = "widgets")]
+use gpui::{App, Entity};
+use gpui::{EventEmitter, Window};
 
+#[cfg(feature = "widgets")]
 use crate::{Button, InputBase, StyledExt as _};
 
+#[cfg(feature = "widgets")]
 actions!(number_input, [Increment, Decrement]);
 
+#[cfg(feature = "widgets")]
 const CONTEXT: &str = "NumberInput";
 
+#[cfg(feature = "widgets")]
 pub(crate) fn init(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new("up", Increment, Some(CONTEXT)),
@@ -89,6 +98,10 @@ impl InputState {
         cx.emit(NumberInputEvent::Step(action));
     }
 }
+
+#[cfg(feature = "widgets")]
+mod widget {
+    use super::*;
 
 type StepHandler = Rc<dyn Fn(StepAction, &mut Window, &mut App)>;
 type ButtonDecorator = Box<dyn FnOnce(Button) -> Button>;
@@ -326,6 +339,9 @@ impl RenderOnce for NumberInput {
             .render(window, cx)
     }
 }
+}
+#[cfg(feature = "widgets")]
+pub use widget::{NumberInput, NumberInputText};
 
 /// Step a numeric string while preserving decimal precision and range direction.
 pub fn step_value(
@@ -371,7 +387,7 @@ pub fn step_value(
     Some(format!("{new_value:.digits$}"))
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "widgets"))]
 mod tests {
     use super::*;
 

@@ -26,13 +26,17 @@ use std::rc::Rc;
 use gpui::{Div, Entity, Stateful, Window};
 use ropey::Rope;
 
+#[cfg(feature = "code-editor")]
 use super::decorations::DecorationCollections;
+#[cfg(feature = "code-editor")]
 use super::lsp::{ContextMenuContent, HoverDefinition, InlineCompletion};
 use crate::input::{
     HighlightStyleResolver, InputEdit, InputHighlighter, RangeDecoration, SyntaxContext,
     TextDecoration,
 };
+#[cfg(feature = "code-editor")]
 use crate::input::{HoverPopoverState, Lsp};
+#[cfg(feature = "code-editor")]
 use gpui::Task;
 
 use super::InputBaseState;
@@ -45,6 +49,12 @@ pub struct TextareaMode;
 
 /// Source code, with language features: the mode of [`crate::input::EditorState`].
 pub struct EditorMode;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InputOverlayKind {
+    Completion,
+    CodeAction,
+}
 
 mod sealed {
     pub trait Sealed {}
@@ -112,8 +122,8 @@ pub trait InputExtras: Default + 'static {
         None
     }
 
-    /// The inline completion to paint as ghost text.
-    fn inline_completion_item(&self) -> Option<&lsp_types::InlineCompletionItem> {
+    /// The inline completion text to paint as ghost text.
+    fn inline_completion_text(&self) -> Option<&str> {
         None
     }
 
@@ -346,10 +356,18 @@ impl InputModeKind for TextareaMode {
     /// Ordinary multi-line text needs nothing beyond the shared engine.
     type Extras = ();
 }
+
+#[cfg(not(feature = "code-editor"))]
+impl InputModeKind for EditorMode {
+    const MULTI_LINE: bool = true;
+    const CODE_EDITOR: bool = true;
+    type Extras = ();
+}
 // `EditorMode`'s implementation lives with the editor code, next to the
 // language features it dispatches to.
 
 /// What a code editor adds on top of multi-line text: language features.
+#[cfg(feature = "code-editor")]
 pub struct EditorExtras {
     pub(crate) lsp: Lsp,
     pub(crate) decorations: DecorationCollections,
@@ -361,6 +379,7 @@ pub struct EditorExtras {
     pub(crate) context_menu_task: Task<anyhow::Result<()>>,
 }
 
+#[cfg(feature = "code-editor")]
 impl Default for EditorExtras {
     fn default() -> Self {
         Self {

@@ -1201,7 +1201,7 @@ impl<M: InputModeKind> TextElement<M> {
             return (None, vec![]);
         }
 
-        let Some(completion_item) = state.extras.inline_completion_item() else {
+        let Some(completion_text) = state.extras.inline_completion_text() else {
             return (None, vec![]);
         };
 
@@ -1213,7 +1213,6 @@ impl<M: InputModeKind> TextElement<M> {
             return (None, vec![]);
         }
 
-        let completion_text = &completion_item.insert_text;
         let completion_color = state.editor_style.muted_foreground.opacity(0.5);
 
         let text_style = window.text_style();

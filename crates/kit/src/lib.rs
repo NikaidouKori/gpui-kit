@@ -164,7 +164,7 @@ pub use gpui_base::is_mobile;
 #[cfg(feature = "component")]
 pub use ::gpui_component as component;
 
-#[cfg(feature = "assets")]
+#[cfg(feature = "icons")]
 pub use ::gpui_kit_assets as assets;
 
 /// Open a window with a Base Root and return the window and application content.

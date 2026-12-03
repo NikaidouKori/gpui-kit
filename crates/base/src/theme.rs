@@ -2,7 +2,9 @@ use gpui::{App, Global};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::{PlotMotion, ScrollbarMode, ScrollbarMotion, ScrollbarStyles, SemanticThemeTokens};
+#[cfg(feature = "widgets")]
+use crate::PlotMotion;
+use crate::{ScrollbarMode, ScrollbarMotion, ScrollbarStyles, SemanticThemeTokens};
 
 /// Application-wide defaults for Base behavior modules.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -19,6 +21,7 @@ pub struct Theme {
     pub tokens: SemanticThemeTokens,
     pub scrollbar: ScrollbarTheme,
     pub resizable: ResizableTheme,
+    #[cfg(feature = "widgets")]
     pub plot: PlotTheme,
 }
 
@@ -97,11 +100,13 @@ impl ScrollbarTheme {
 ///
 /// `motion` defaults to motionless. Styled layers project their own timing;
 /// Base never installs a fade or glide of its own.
+#[cfg(feature = "widgets")]
 #[derive(Clone, Default)]
 pub struct PlotTheme {
     motion: PlotMotion,
 }
 
+#[cfg(feature = "widgets")]
 impl PlotTheme {
     pub fn new() -> Self {
         Self::default()

@@ -25,6 +25,7 @@ mod decorations;
 mod diagnostics;
 #[path = "editor/display_map/mod.rs"]
 mod display_map;
+#[cfg(feature = "code-editor")]
 mod editor;
 #[path = "base/element.rs"]
 mod element;
@@ -51,6 +52,7 @@ mod language;
 pub mod language_config;
 #[path = "base/layout.rs"]
 mod layout;
+#[cfg(feature = "code-editor")]
 #[path = "editor/lsp/mod.rs"]
 mod lsp;
 #[path = "base/mask_pattern.rs"]
@@ -82,36 +84,61 @@ pub(crate) fn init(cx: &mut App) {
 pub use crate::number_input::{NumberInputEvent, NumberStep};
 pub use base::{InputBase, InputContextMenuCapabilities, InputStyles};
 pub use cursor::Selection;
-pub use decorations::{
-    RangeDecoration, RangeDecorationCollection, RangeDecorationStyle, TextDecoration,
-    TextDecorationCollection,
-};
-pub use diagnostics::{
-    Diagnostic, DiagnosticEntry, DiagnosticRelatedInformation, DiagnosticSet, DiagnosticSeverity,
-    DiagnosticSummary, DiagnosticTag, RelatedInformation,
-};
+#[cfg(feature = "code-editor")]
+pub use decorations::{RangeDecorationCollection, TextDecorationCollection};
+pub use decorations::{RangeDecoration, RangeDecorationStyle, TextDecoration};
+#[cfg(feature = "code-editor")]
+pub use diagnostics::{DiagnosticRelatedInformation, DiagnosticTag, RelatedInformation};
+pub use diagnostics::{Diagnostic, DiagnosticEntry, DiagnosticSet, DiagnosticSeverity, DiagnosticSummary};
 pub use display_map::{BufferPoint, DisplayMap, DisplayPoint, FoldRange, WrappingIndent};
-pub use editor::{Editor, EditorState};
+#[cfg(feature = "code-editor")]
+pub use editor::Editor;
+pub type EditorState = InputBaseState<EditorMode>;
 pub use highlighting::{
     DiagnosticColors, FoldIconRenderer, HighlightStyleResolver, InputEditorStyle, InputHighlighter,
     InputHighlighterFactory, SharedHighlightStyleResolver, SyntaxContext, SyntaxContextProvider,
 };
 pub use indent::TabSize;
 pub use input::{Input, InputState};
+#[cfg(feature = "code-editor")]
+pub use kind::EditorExtras;
 pub use kind::{
-    EditorExtras, EditorMode, InputExtras, InputMode, InputModeKind, MultiLineMode, TextareaMode,
+    EditorMode, InputExtras, InputMode, InputModeKind, InputOverlayKind, MultiLineMode,
+    TextareaMode,
 };
 pub(crate) use language::EditorLanguage;
 pub use language::{LanguageProvider, set_language_config, set_language_provider};
 pub(crate) use language_config::LanguageConfig;
 pub use language_config::{AutoClosingPair, BracketPair, IndentationRules};
+#[cfg(feature = "code-editor")]
 pub use lsp::{
     CodeActionItem, CodeActionMenuState, CodeActionProvider, CompletionMenuOptions,
     CompletionMenuState, CompletionProvider, DefinitionProvider, DocumentColorProvider,
-    DocumentRangeSemanticTokensProvider, HoverPopoverState, HoverProvider, InputOverlayKind, Lsp,
+    DocumentRangeSemanticTokensProvider, HoverPopoverState, HoverProvider, Lsp,
     ShowDocumentHandler,
 };
+#[cfg(feature = "code-editor")]
 pub use lsp_types::Position;
+#[cfg(not(feature = "code-editor"))]
+#[derive(
+    Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize,
+)]
+pub struct Position {
+    pub line: u32,
+    pub character: u32,
+}
+#[cfg(not(feature = "code-editor"))]
+impl Position {
+    pub const fn new(line: u32, character: u32) -> Self {
+        Self { line, character }
+    }
+}
+#[cfg(not(feature = "code-editor"))]
+impl From<(u32, u32)> for Position {
+    fn from((line, character): (u32, u32)) -> Self {
+        Self { line, character }
+    }
+}
 pub use mask_pattern::MaskPattern;
 #[cfg(target_os = "macos")]
 #[doc(hidden)]

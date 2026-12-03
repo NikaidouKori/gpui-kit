@@ -57,11 +57,7 @@ pub(crate) struct ContextMenuContent {
     pub(crate) code_action: CodeActionMenuState,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum InputOverlayKind {
-    Completion,
-    CodeAction,
-}
+pub use crate::input::InputOverlayKind;
 
 impl InputBaseState<EditorMode> {
     pub fn present_completion_items(

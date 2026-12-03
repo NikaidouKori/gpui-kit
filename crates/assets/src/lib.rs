@@ -31,13 +31,13 @@ pub use icon::{IconName, IconNamed};
 ///   - This significantly reduces WASM bundle size
 ///   - Icons are downloaded on-demand when first used
 ///   - Downloaded icons are cached in memory
-#[cfg(not(target_family = "wasm"))]
+#[cfg(all(not(target_family = "wasm"), feature = "embed"))]
 mod native_assets;
 
 #[cfg(target_family = "wasm")]
 mod wasm_assets;
 
-#[cfg(not(target_family = "wasm"))]
+#[cfg(all(not(target_family = "wasm"), feature = "embed"))]
 pub use native_assets::{AllAssets, Assets};
 
 #[cfg(target_family = "wasm")]

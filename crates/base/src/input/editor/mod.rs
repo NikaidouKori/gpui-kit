@@ -1,14 +1,6 @@
 use gpui::{App, Div, Entity, InteractiveElement as _, IntoElement, RenderOnce, Stateful, Window};
 
-use super::{EditorMode, InputBaseState, InputModeKind};
-
-/// State for source-code editing.
-///
-/// This is the shared editing engine in its code-editor kind. Languages, line
-/// numbers, folding, indent guides, diagnostics, decorations, and the LSP
-/// providers exist on this kind only, so an ordinary input or textarea never
-/// exposes them.
-pub type EditorState = InputBaseState<EditorMode>;
+use super::{EditorMode, EditorState, InputBaseState, InputModeKind};
 
 impl InputModeKind for EditorMode {
     const MULTI_LINE: bool = true;
@@ -266,8 +258,11 @@ impl crate::input::InputExtras for super::EditorExtras {
             .map(|session| session.symbol_range.clone())
     }
 
-    fn inline_completion_item(&self) -> Option<&lsp_types::InlineCompletionItem> {
-        self.inline_completion.item.as_ref()
+    fn inline_completion_text(&self) -> Option<&str> {
+        self.inline_completion
+            .item
+            .as_ref()
+            .map(|item| item.insert_text.as_str())
     }
 
     fn context_menu_capabilities(&self) -> (bool, bool) {

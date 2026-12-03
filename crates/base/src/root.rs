@@ -1,4 +1,5 @@
 //! Window roots and presentation-layer plugins.
+#[cfg(feature = "input")]
 use crate::input::Copy;
 use crate::{StyledExt, TextSelectionLayer};
 use gpui::{
@@ -8,6 +9,8 @@ use gpui::{
 };
 use std::{any::TypeId, rc::Rc};
 
+#[cfg(not(feature = "input"))]
+actions!(input, [Copy]);
 actions!(root, [Tab, TabPrev]);
 const CONTEXT: &str = "Root";
 
